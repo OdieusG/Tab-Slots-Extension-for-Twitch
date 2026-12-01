@@ -34,4 +34,4 @@ If what Tab Slots stores or sends ever changes, this page and the extension's re
 
 ## Contact
 
-Questions or concerns: open an issue at <https://github.com/YOUR-GITHUB-NAME/tab-slots/issues>.
+Questions or concerns: open an issue at <https://github.com/OdieusG/Tab-Slots-Extension-for-Twitch/issues>.
