@@ -52,4 +52,4 @@ Not affiliated with or endorsed by Twitch.
 - Remote code: **No**.
 
 ## Privacy policy URL
-https://YOUR-GITHUB-NAME.github.io/tab-slots/privacy.html (after turning on GitHub Pages for the docs folder)
+https://odieusg.github.io/Tab-Slots-Extension-for-Twitch/privacy.html (after turning on GitHub Pages for the docs folder)
