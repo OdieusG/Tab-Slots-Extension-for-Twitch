@@ -1,0 +1,238 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 470px; margin: 10px; color: #222; }
+  h1 { font-size: 14px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+  .slot { border: 1px solid #ddd; border-radius: 6px; padding: 6px; margin-bottom: 6px; }
+  .row { display: flex; gap: 4px; align-items: center; }
+  .row + .row, .sched { margin-top: 4px; }
+  input[type=text] { flex: 1; padding: 3px 5px; border: 1px solid #ccc; border-radius: 4px; min-width: 0; }
+  input[type=time] { padding: 2px 3px; border: 1px solid #ccc; border-radius: 4px; }
+  input.name { flex: 0 0 90px; }
+  button { padding: 3px 8px; border: 1px solid #bbb; border-radius: 4px; background: #f6f6f6; cursor: pointer; }
+  button:hover { background: #eaeaea; }
+  button.primary { background: #2b6cdf; color: #fff; border-color: #2b6cdf; }
+  button.small { padding: 1px 6px; font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; flex: 0 0 8px; }
+  .dot.on { background: #2bb24c; }
+  .num { color: #888; width: 14px; }
+  .sched { border-top: 1px dashed #e2e2e2; padding-top: 4px; }
+  .sched .row { margin-top: 3px; }
+  .days { display: flex; gap: 1px; }
+  .days button { padding: 1px 4px; font-size: 11px; background: #fff; color: #aaa; }
+  .days button.on { background: #2b6cdf; color: #fff; border-color: #2b6cdf; }
+  .now { color: #2b6cdf; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foot { display: flex; gap: 6px; margin-top: 8px; }
+  .hint { color: #888; font-size: 11px; margin-top: 6px; }
+  label { color: #555; font-size: 12px; }
+  .streak { border: 1px solid #c9b8f0; background: #faf7ff; border-radius: 6px; padding: 8px; margin-top: 10px; }
+  .streak h2 { font-size: 13px; margin: 0 0 6px; color: #6441a5; }
+  .streak textarea { width: 100%; box-sizing: border-box; height: 44px; font: inherit; padding: 3px 5px; border: 1px solid #ccc; border-radius: 4px; }
+  .streak input[type=number] { width: 52px; padding: 2px 4px; }
+  .streak select { padding: 2px; }
+  .streak .status { font-size: 12px; margin-top: 6px; }
+  .streak .err { color: #c0392b; }
+  .streak ul { margin: 4px 0 0; padding-left: 16px; font-size: 11px; color: #555; max-height: 90px; overflow: auto; }
+  .q { display: flex; gap: 4px; align-items: center; font-size: 12px; padding: 3px 0; border-bottom: 1px solid #eee; }
+  .q .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #555; }
+  .q.cur { background: #efe8ff; }
+  .tag { display: inline-block; font-size: 11px; color: #6441a5; cursor: pointer; background: #f1ebff; border-radius: 10px;
+         padding: 1px 7px; margin: 2px 4px 2px 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag { cursor: default; }
+  .tag .x { cursor: pointer; margin-left: 5px; color: #8a6fd1; font-weight: bold; }
+  .tag .x:hover { color: #c0392b; }
+  #kList, #sStarred, #sIgnored { display: flex; flex-wrap: wrap; margin-top: 2px; }
+  body { overflow-x: hidden; overflow-wrap: anywhere; }
+  .play { cursor: pointer; color: #6441a5; }
+  .tw { flex: 1; display: flex; align-items: center; border: 1px solid #ccc; border-radius: 4px; background: #fff; min-width: 0; }
+  .tw .pre { color: #9a8fb5; font-size: 12px; padding-left: 6px; user-select: none; white-space: nowrap; }
+  .tw input { border: none !important; padding-left: 1px !important; flex: 1; min-width: 0; outline: none; }
+  .tw:focus-within { border-color: #6441a5; }
+  .tabs { display: flex; gap: 2px; border-bottom: 2px solid #e4dcf7; margin: 4px 0 8px; position: sticky; top: 0; background: #fff; z-index: 5; }
+  .tabs button { border: none; background: none; padding: 6px 10px; font-size: 13px; color: #666; border-radius: 6px 6px 0 0; }
+  .tabs button.on { background: #6441a5; color: #fff; }
+  .tabs .cnt { background: #e8590c; color: #fff; border-radius: 9px; padding: 0 5px; font-size: 10px; margin-left: 3px; }
+  .panel { display: none; } .panel.on { display: block; }
+  .grp { font-weight: bold; color: #6441a5; font-size: 12px; margin: 10px 0 2px; border-top: 1px solid #eee; padding-top: 6px; }
+  :root { --mk: 16px; --ico: 14px; --chipico: 12px; }
+  button.mk, .mk { padding: 0 3px; background: none; border: none; font-size: var(--mk); line-height: 1.05; }
+  .mk.off { filter: grayscale(1); opacity: .5; }
+  .mk.on { background: #f1ebff; border-radius: 5px; }
+  .ico { font-size: var(--ico); line-height: 1; vertical-align: -2px; }
+  .ico.star { color: #e0a800; } .ico.auto { color: #1a9c4a; } .ico.risk { color: #e8590c; font-weight: bold; }
+  .tag .meta .ico { font-size: var(--chipico); margin-left: 3px; vertical-align: -2px; }
+  .mk:hover { background: #eee; }
+  .play:hover { text-decoration: underline; }
+  details summary { cursor: pointer; color: #555; font-size: 12px; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div id="updBanner" style="display:none;background:#e8f8ee;border:1px solid #9bd8b0;border-radius:6px;padding:5px 8px;margin-bottom:6px;font-size:12px;align-items:flex-start;gap:6px">
+    <span style="flex:1" id="updBannerText"></span><button id="updBannerX" class="small" title="Dismiss">✕</button></div>
+  <h1><span>Tab Slots <span id="verTag" style="font-weight:normal;color:#888;font-size:12px"></span></span> <button id="loadAll" class="primary">Load all</button></h1>
+  <div id="summary" style="font-size:12px;background:#f4f0ff;border-radius:6px;padding:5px 8px;margin-bottom:8px"></div>
+  <div id="list"></div>
+  <div class="foot"><button id="add">+ Add slot</button><span style="flex:1"></span>
+    <button id="exportBtn" title="Save slots, schedules and Streak Saver settings to a file">⬇ Back up</button>
+    <button id="importBtn" title="Restore from a backup file">⬆ Restore</button>
+    <input id="importFile" type="file" accept=".json,application/json" style="display:none"></div>
+  <div class="row" style="margin-top:4px"><span class="hint" style="margin:0" id="syncInfo">Sync: …</span></div>
+  <div class="row" style="margin-top:2px"><span class="hint" style="margin:0" id="mainInfo"></span><span style="flex:1"></span>
+    <button id="mainBtn" class="small"></button></div>
+  <div class="row" style="margin-top:2px"><span class="hint" style="margin:0" id="updInfo"></span><span style="flex:1"></span>
+    <button id="updCheck" class="small" title="Look for newer files in this computer's folder">Check</button>
+    <button id="updPush" class="small" title="Tell your other computers to pick up the newest version">⇪ Push update</button></div>
+  <div class="row" style="margin-top:4px"><label><input id="autoBackup" type="checkbox"> Auto-backup (private snapshots, keeps 7)</label>
+    <span style="flex:1"></span><span id="backupInfo" class="hint" style="margin:0"></span></div>
+  <div class="row"><select id="snapPick" style="flex:1;min-width:0"></select></div>
+  <div class="row"><select id="snapWhat"><option value="all">Everything</option><option value="slots">Slots only</option><option value="lists">Lists only (★ 👁 ignored extra)</option></select>
+    <button id="snapRestore" class="small">Restore snapshot</button></div>
+  <label style="display:block;margin-top:4px"><input id="catchUp" type="checkbox"> When Chrome starts, catch up on a scheduled switch missed while it was closed</label>
+  <div class="hint">
+    Default URL shows until the first scheduled time applies. At each scheduled time the slot's tab switches to that page
+    (checked once a minute). Days toggle which weekdays an entry runs; none selected = every day.
+    Hotkeys: Alt+Shift+1–3, Alt+Shift+0 = all (chrome://extensions/shortcuts).
+  </div>
+<div id="sUndo" style="display:none;position:fixed;left:10px;right:10px;bottom:8px;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.3);background:#2b2140;color:#fff;border-radius:5px;padding:5px 8px;margin-top:4px;font-size:12px;align-items:center;gap:6px"><span id="sUndoText" style="flex:1"></span><button id="sUndoBtn" class="small">Undo</button></div>
+  <script src="popup.js"></script>
+  <div class="streak">
+    <h2>Twitch Streak Saver <span id="sWho" style="font-weight:normal;color:#888"></span></h2>
+    <div id="expWarn" style="display:none;background:#fff4e5;border:1px solid #f0c58a;border-radius:5px;padding:4px 8px;margin:-2px 0 6px;font-size:12px;align-items:center;gap:6px">
+      <span style="flex:1" id="expText"></span><button id="expBtn" class="small primary">Reconnect</button></div>
+    <div id="pauseNote" style="display:none;background:#eef3ff;border:1px solid #b9c9f2;border-radius:5px;padding:4px 8px;margin:-2px 0 6px;font-size:12px">
+      ⏸ Paused: you're live on Twitch. Auto-watch, lurk and notifications resume when your stream ends (Go still works).</div>
+    <div class="hint" style="margin:-2px 0 6px">Key: <span style="color:#d4a000">★</span> favorite · <span style="color:#1a9c4a">▶</span> auto-watched when live · 👁 lurk (watch &amp; stay) · 🔥 streak at risk</div>
+    <div class="row">
+      <button id="sGo" class="primary">▶ Go</button>
+      <button id="sSkip">Skip current</button>
+      <button id="sStop">Stop</button>
+      <span style="flex:1"></span>
+      <button id="sScan" class="small" title="Re-scan now">↻ Refresh list</button>
+    </div>
+    <div class="status" id="sStatus"></div>
+    <div id="sQueue"></div>
+    <details id="sOtherBox" style="display:none">
+      <summary id="sOtherSum"></summary>
+      <div class="row" style="margin:4px 0"><label>Sort</label>
+        <select id="otherSort"><option value="recent">Last stream</option><option value="az">A–Z</option><option value="starred">Starred first</option><option value="left">Time left</option></select>
+        <input id="otherFind" type="text" placeholder="Find a streamer…"></div>
+      <div id="sOtherList"></div>
+      <details id="sHiddenBox" style="margin-top:4px"><summary id="sHiddenSum"></summary><div id="sHiddenList"></div></details>
+    </details>
+    <details id="nfBox">
+      <summary id="nfSum">⚠ Not followed on Twitch</summary>
+      <div class="hint" style="margin:2px 0">Channels you visited or put in your ★ / 👁 / extra lists that you don't follow (they can't show in "Other recent streams").
+        <button id="nfRefresh" class="small" style="margin-left:4px" title="Check again">↻</button></div>
+      <div class="row" style="margin:3px 0"><button id="nfNow" class="small">Now</button><button id="nfLogBtn" class="small">Full log</button>
+        <span style="flex:1"></span><button id="nfCsv" class="small" title="Download the full log as a CSV file">⬇ CSV</button></div>
+      <div id="nfList"></div>
+      <div id="nfLogList" style="display:none;max-height:180px;overflow:auto;font-size:12px"></div>
+    </details>
+    <details id="streamersBox">
+      <summary id="streamersSum">👥 Streamers</summary>
+      <div class="row" style="margin-top:6px"><label>Sort lists</label>
+        <select id="listSort"><option value="added">Added / followed</option><option value="az">A–Z</option><option value="live">Live now first</option><option value="last">Last stream</option></select>
+        <input id="listFind" type="text" placeholder="Find a name…"></div>
+      <div id="listHint" class="hint"></div>
+      <div class="row"><button id="sResetHidden" class="small" title="Bring back every stream removed with ✕ and every ignored channel">↺ Reset hidden</button><span id="sResetMsg" class="hint" style="margin:0"></span></div>
+      <div class="row"><span class="tw"><span class="pre">twitch.tv/</span><input id="sAddStar" type="text" placeholder="channel name"></span><button id="sAddStarBtn" class="small">Add ★ channel</button></div>
+      <div class="hint">★ Starred channels (× to unstar):<div id="sStarred">none</div></div>
+      <div class="row" style="margin-top:6px"><span class="tw"><span class="pre">twitch.tv/</span><input id="kAdd" type="text" placeholder="channel name"></span><button id="kAddBtn" class="small">Add to Lurk list</button></div>
+      <div class="hint">👁 Lurk list (watch &amp; stay; × to remove):<div id="kList">none</div></div>
+      <div class="hint">Ignored channels (× to un-ignore):<div id="sIgnored">none</div></div>
+      <div class="grp">💾 Lists backup</div>
+      <div class="row"><button id="lsSave" class="small">⬇ Save lists</button><button id="lsLoad" class="small">⬆ Load lists</button>
+        <input id="lsFile" type="file" accept=".json,application/json" style="display:none"><span id="lsMsg" class="hint" style="margin:0"></span></div>
+      <div class="row"><select id="lsHist" style="flex:1;min-width:0"></select><button id="lsHistBtn" class="small">Restore</button></div>
+      <div class="hint" style="margin-top:0">History keeps the version before each change (last 30). Restoring replaces your current ★ / 👁 / ignored / extra lists.</div>
+      <details id="folBox" style="margin-top:6px"><summary id="folSum">📋 All followed channels</summary>
+        <div class="row" style="margin:3px 0"><span class="hint" style="margin:0;flex:1" id="folHint">★ to star, 👁 to lurk. The Find box above filters this list.</span>
+          <button id="folRefresh" class="small" title="Check again">↻</button></div>
+        <div id="folList" style="max-height:260px;overflow:auto"></div></details>
+      <div class="row"><span class="tw"><span class="pre">twitch.tv/</span><input id="sExtra" type="text" placeholder="extra channels you don't follow, comma-separated"></span></div>
+    </details>
+    <details>
+      <summary>⚙ Settings</summary>
+      <details id="twConn" style="margin:2px 0 6px"><summary>🔑 Twitch connection <span id="twConnState" style="color:#888"></span></summary>
+        <div class="row"><input id="sClientId" type="text" placeholder="Twitch Client ID (blank = built-in)"></div>
+        <div class="row"><button id="sConnect">Connect Twitch account</button><button id="sDisconnect" class="small">Disconnect</button></div>
+        <div class="row"><label>Redirect URL</label><input id="sRedirect" type="text" placeholder="https://localhost:3000"></div>
+        <div class="hint">Leave the Client ID blank to use the built-in app: just click Connect and Authorize. Using your own app? Paste its Client ID; the Redirect URL must match one saved in that app exactly.</div>
+        <div class="hint" style="margin-top:6px"><b>Finish sign-in manually</b> (if Connect fails): open the link below, click Authorize,
+        then copy the whole address bar of the page it lands on (it contains <code>#access_token=</code>) and paste it here.</div>
+        <div class="row"><input id="sLink" type="text" readonly style="font-size:11px;color:#555" placeholder="Sign-in link"><button id="sOpenLink" class="small">Open</button></div>
+        <div class="row"><input id="sPaste" type="text" placeholder="Paste https://localhost…#access_token=… here"><button id="sPasteGo" class="small primary">Finish sign-in</button></div>
+      </details>
+      <div class="row"><label>Watch</label><input id="sMinutes" type="number" min="5" max="180"><label>min per VOD</label>
+        <span style="flex:1"></span><label>Counts as watched live after</label><input id="sLive" type="number" min="1" max="60"><label>min</label></div>
+      <div class="row"><label>Player windows</label><select id="sFocus">
+        <option value="start">Start each stream on top (recommended)</option>
+        <option value="keep">Keep pulling it to the front</option>
+        <option value="off">Leave in background (views may not count)</option></select></div>
+      <div class="row"><label><input id="sStarOnly" type="checkbox"> Also play recent streams from ★ starred channels (needs Twitch sign-in)</label></div>
+      <div class="row"><label>Auto-refresh list</label>
+        <select id="sEvery"><option value="0">off</option><option value="15">every 15 min</option><option value="30">every 30 min</option>
+          <option value="60">every hour</option><option value="120">every 2 h</option></select></div>
+
+      <div class="row"><input id="sPhrases" type="text" placeholder="Phrases that mean saved (comma-separated)"></div>
+
+
+    </details>
+    <details><summary>Recent results</summary><ul id="sDone"></ul></details>
+    <div class="row" style="margin-top:6px;border-top:1px dashed #e2e2e2;padding-top:6px">
+      <label><input id="lAuto" type="checkbox"> Auto-watch ★ streamers when they go live</label>
+      <span style="flex:1"></span><button id="lSkip" class="small">Skip</button><button id="lStop" class="small">Stop</button>
+    </div>
+    <div class="row" id="runAutoRow"><label><input id="runAuto" type="checkbox"> This computer runs auto-watch &amp; lurk</label></div>
+    <div class="row"><label>Move on after</label><input id="lMax" type="number" min="5" max="120" style="width:52px;padding:2px 4px"><label>min if no streak counter appears</label></div>
+    <div id="lStatus" class="hint" style="margin-top:2px"></div>
+    <div class="row" style="margin-top:4px"><label><input id="kOn" type="checkbox"> 👁 Lurk: watch &amp; stay on Lurk-list streamers while they're live</label></div>
+    <div id="kStatus" class="hint" style="margin-top:2px"></div>
+    <div class="row" style="margin-top:6px;border-top:1px dashed #e2e2e2;padding-top:6px">
+      <label><input id="sClaim" type="checkbox"> Auto-claim channel points bonus</label>
+      <span style="flex:1"></span><span id="sClaimStats" class="hint" style="margin:0"></span>
+    </div>
+    <details id="claimBox"><summary id="claimSum">Claim history</summary>
+      <div class="row" style="margin:3px 0"><button id="chRecent" class="small">Recent</button><button id="chByCh" class="small">By channel</button>
+        <span style="flex:1"></span><span class="hint" style="margin:0">This computer:</span><input id="devName" type="text" style="flex:0 0 130px"></div>
+      <div id="claimList" style="max-height:160px;overflow:auto;font-size:12px"></div>
+    </details>
+  </div>
+  <div id="moreSettings">
+    <div class="grp">Notifications &amp; quiet hours</div>
+    <div class="row"><label><input id="nOn" type="checkbox"> Desktop notifications when a streak needs watching</label></div>
+    <div class="row"><label style="white-space:nowrap"><input id="qOn" type="checkbox"> Quiet hours from</label><input id="qFrom" type="time" style="width:105px">
+      <label>to</label><input id="qTo" type="time" style="width:105px"></div>
+    <div class="row"><label><input id="pLive" type="checkbox"> Pause while I'm live on Twitch (no auto-watch, lurk or notifications)</label></div>
+    <div class="row"><label>Warn when an at-risk streak has less than</label><select id="nExp">
+      <option value="0">Off</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="6">6 hours</option></select><label>left</label></div>
+    <div class="hint" style="margin:0 0 2px 20px">During quiet hours nothing opens or notifies on its own. Go and clicks still work.</div>
+    <div class="grp">Playback</div>
+    <div class="row"><label>Player quality</label><select id="pQual">
+      <option value="auto">Auto (Twitch decides)</option><option value="160p30">Lowest (160p)</option>
+      <option value="360p30">360p</option><option value="480p30">480p</option><option value="720p60">720p</option></select>
+      <span class="hint" style="margin:0">for Tab Slots' own player &amp; lurk windows</span></div>
+    <div class="row"><label>Mute tabs</label><select id="pMute">
+      <option value="all">All Tab Slots windows (Go, auto-watch, lurk)</option>
+      <option value="lurk">Lurk tabs only</option>
+      <option value="none">Don't mute any</option></select></div>
+    <div class="hint" style="margin:0 0 2px">Mutes the browser tab, never Twitch's player. Picking a stream in this popup always unmutes it.</div>
+    <div class="grp">Display</div>
+    <div class="row"><label>Icon size</label><select id="iSize">
+      <option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select>
+      <span id="iPreview" title="Preview: this is how they look in your lists" style="display:inline-flex;align-items:center;gap:2px;margin-left:4px">
+        <span class="mk on" style="color:#e0a800">★</span><span class="mk on">👁</span><span class="ico auto">▶</span><span class="ico risk">🔥</span></span>
+      <span class="hint" style="margin:0 0 0 4px">in lists, on this computer</span></div>
+    <div class="grp">Help</div>
+    <div class="row"><button id="diagBtn" class="small">📋 Copy diagnostics</button><span id="diagMsg" class="hint" style="margin:0"></span></div>
+    <textarea id="diagText" readonly style="display:none;width:100%;box-sizing:border-box;height:120px;font:11px monospace;margin-top:4px"></textarea>
+  </div>
+  <script src="popup-streak.js"></script>
+  <script src="popup-live.js"></script>
+  <script src="popup-extras.js"></script>
+  <script src="popup-lists.js"></script>
+  <script src="popup-tabs.js"></script>
+</body>
+</html>

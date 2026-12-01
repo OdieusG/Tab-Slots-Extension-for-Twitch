@@ -1,0 +1,86 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Slots",
+  "version": "2.6.17",
+  "description": "Load set pages into specific tabs on a schedule, and save Twitch watch streaks from missed-stream VODs.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms",
+    "webNavigation",
+    "scripting",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tab Slots",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "slot-1": {
+      "suggested_key": {
+        "default": "Alt+Shift+1"
+      },
+      "description": "Load slot 1"
+    },
+    "slot-2": {
+      "suggested_key": {
+        "default": "Alt+Shift+2"
+      },
+      "description": "Load slot 2"
+    },
+    "slot-3": {
+      "suggested_key": {
+        "default": "Alt+Shift+3"
+      },
+      "description": "Load slot 3"
+    },
+    "load-all": {
+      "suggested_key": {
+        "default": "Alt+Shift+0"
+      },
+      "description": "Load all slots"
+    }
+  },
+  "host_permissions": [
+    "https://api.twitch.tv/*",
+    "https://id.twitch.tv/*",
+    "https://www.twitch.tv/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.twitch.tv/*"
+      ],
+      "js": [
+        "quality.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.twitch.tv/*"
+      ],
+      "js": [
+        "content-twitch.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArZcrpbipd1KynPWjRqYTqsCEDEo2QtzSCf+MLxqeu09RSmZjSlex8j0pUflwVQ3qsifvEUjJ3uduybT1UNVrwIas6cgm3plUPnPIJ6499cRHFhie4iMZqh/R2hry3AWzRNU8VSCiGwAq2iy3KGMF+oFvRXVUYuYFtwMSC5o1b5PocVqRU8SjFUhOtW23iXVXm6YTe+it5lEl5ETNoMrq+kyzsoNg/yLwSyzNm3A5v/ILvv6B9dPXjf4ovWb2c9IiHaawdDGCQaAP3XGKOh1iqGv3qkBG2mWDjEftLck/zw5gV52Uw+7rvcW/QtSwN5fwKMbXqiQv/wpDP9Cxqdw56QIDAQAB",
+  "version_name": "2.6.17"
+}

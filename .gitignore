@@ -1,0 +1,11 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# never commit these
+*.pem
+*.key
+tab-slots-backup*.json
+tab-slots-lists*.json
+*.zip
